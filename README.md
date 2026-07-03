@@ -116,6 +116,22 @@ Make sure Chrome is open and you're logged in to the target platforms, then talk
 
 Claude automatically picks the right autocli command, runs it, and displays results in a clean table with translated titles.
 
+### Twitter/X Workflow Boundaries
+
+For one-off browsing or posting with the Chrome session that is already open on
+your machine, keep using autocli's `twitter` commands. When an OpenClaw workflow
+needs repeatable X source packets, follower exports, media downloads, monitor
+events, webhooks, giveaway data, or approval-gated post/reply actions that
+should be reviewed before execution, use TweetClaw as a companion OpenClaw
+plugin instead of moving those jobs into autocli:
+
+```bash
+npm install -g @xquik/tweetclaw
+```
+
+This keeps autocli focused on local session reuse while TweetClaw handles
+structured X/Twitter automation through the Xquik API surface.
+
 ### Command Reference
 
 ```bash
