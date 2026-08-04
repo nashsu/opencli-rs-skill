@@ -44,11 +44,11 @@ autocli read https://en.wikipedia.org/wiki/Rust -f text
 autocli read https://example.com/article -f json -o article.json
 
 # 搜索
-autocli bilibili search --keyword "AI" --format json
-autocli zhihu search --keyword "大模型" --format json
+autocli bilibili search "AI" --format json
+autocli zhihu search "大模型" --format json
 autocli twitter search "rust lang" --limit 10
-autocli youtube search --query "LLM tutorial" --format json
-autocli boss search --query "AI工程师" --city "上海" --format json
+autocli youtube search "LLM tutorial" --format json
+autocli boss search "AI工程师" --city "上海" --format json
 autocli google search "autocli" --format json
 autocli stackoverflow search "rust async" --format json
 
@@ -153,7 +153,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | `hackernews ask` | `--limit N` | Ask HN |
 | `hackernews show` | `--limit N` | Show HN |
 | `hackernews jobs` | `--limit N` | Job listings |
-| `hackernews search` | `--query <str>`, `--limit N` | Search stories |
+| `hackernews search` | `<query>`, `--limit N` | Search stories |
 | `hackernews user` | `--id <username>` | User profile |
 
 ### Dev.to
@@ -178,7 +178,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `stackoverflow hot` | `--limit N` | Hot questions |
-| `stackoverflow search` | `--query <str>`, `--limit N` | Search questions |
+| `stackoverflow search` | `<query>`, `--limit N` | Search questions |
 | `stackoverflow bounties` | `--limit N` | Featured bounties |
 | `stackoverflow unanswered` | `--limit N` | Unanswered questions |
 
@@ -186,7 +186,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `wikipedia search` | `--query <str>`, `--limit N` | Search articles |
+| `wikipedia search` | `<query>`, `--limit N` | Search articles |
 | `wikipedia summary` | `--title <str>` | Article summary |
 | `wikipedia random` | `--limit N` | Random articles |
 | `wikipedia trending` | `--limit N` | Trending articles |
@@ -195,7 +195,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `arxiv search` | `--query <str>`, `--limit N` | Search papers |
+| `arxiv search` | `<query>`, `--limit N` | Search papers |
 | `arxiv paper` | `--id <arxiv_id>` | Paper details |
 
 ### BBC
@@ -220,7 +220,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `apple-podcasts search` | `--query <str>`, `--limit N` | Search podcasts |
+| `apple-podcasts search` | `<query>`, `--limit N` | Search podcasts |
 | `apple-podcasts episodes` | `--id <podcast_id>`, `--limit N` | Podcast episodes |
 | `apple-podcasts top` | `--limit N` | Top podcasts |
 
@@ -244,7 +244,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 |---------|------|-------------|
 | `linux-do hot` | `--limit N` | Hot topics |
 | `linux-do latest` | `--limit N` | Latest topics |
-| `linux-do search` | `--query <str>`, `--limit N` | Search topics |
+| `linux-do search` | `<query>`, `--limit N` | Search topics |
 | `linux-do categories` | — | List categories |
 | `linux-do category` | `--id <id>`, `--limit N` | Category topics |
 | `linux-do topic` | `--id <id>` | Topic details |
@@ -257,9 +257,9 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `google news` | `--query <str>`, `--limit N` | Google News |
-| `google search` | `--query <str>`, `--limit N` | Web search |
-| `google suggest` | `--query <str>` | Autocomplete suggestions |
+| `google news` | `[keyword]`, `--limit N` | Google News |
+| `google search` | `<keyword>`, `--limit N` | Web search |
+| `google suggest` | `<keyword>` | Autocomplete suggestions |
 | `google trends` | `--limit N` | Trending searches |
 
 ### V2EX
@@ -291,7 +291,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | `bloomberg businessweek` | `--limit N` | Businessweek |
 | `bloomberg opinions` | `--limit N` | Opinion columns |
 | `bloomberg feeds` | `--limit N` | All feeds |
-| `bloomberg news` | `--query <str>`, `--limit N` | Search news |
+| `bloomberg news` | `<link>`, `--limit N` | Read one article (pass a URL, not a search term) |
 
 ---
 
@@ -299,11 +299,29 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 ### Twitter / X
 
+**Search precision:** `twitter search` reads X's **Top** tab only (there is no Latest/live
+option). The Top tab does fuzzy expansion, so a bare multi-keyword string silently drops
+terms and returns posts from years ago. Example: `"microsoft teams markdown"` matches only
+`microsoft` and returns 2020-era posts.
+
+Use quoted phrases plus X's native operators instead - `from:`, `since:`, `until:`, `OR`
+and `-filter:replies` are all passed through unchanged:
+
+```bash
+# Bad - terms get dropped
+autocli twitter search "microsoft teams markdown" --limit 20
+
+# Good - precise hits
+autocli twitter search '"teams markdown" OR "markdown in teams" since:2026-07-01' --limit 10
+autocli twitter search 'from:satyanadella markdown' --limit 10
+```
+
+
 | Command | Args | Description |
 |---------|------|-------------|
 | `twitter timeline` | `--limit N` (default 20) | Home timeline |
 | `twitter trending` | `--limit N` (default 20) | Trending topics |
-| `twitter search` | `--query <str>`, `--limit N` (default 15) | Search tweets |
+| `twitter search` | `<query>`, `--limit N` (default 15) | Search tweets |
 | `twitter bookmarks` | `--limit N` (default 20) | Bookmarks |
 | `twitter notifications` | `--limit N` (default 20) | Notifications |
 | `twitter profile` | `--username <handle>`, `--limit N` | User's tweets |
@@ -331,7 +349,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `bilibili hot` | `--limit N` (default 20) | B站热门视频 |
-| `bilibili search` | `--keyword <str>`, `--type video\|user`, `--page N`, `--limit N` | 搜索视频或用户 |
+| `bilibili search` | `<query>`, `--type video\|user`, `--page N`, `--limit N` | 搜索视频或用户 |
 | `bilibili me` | — | 当前用户资料 |
 | `bilibili favorite` | `--limit N`, `--page N` | 收藏夹 |
 | `bilibili history` | `--limit N` (default 20) | 观看历史 |
@@ -350,7 +368,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | `reddit hot` | `--subreddit <name>`, `--limit N` | Hot posts |
 | `reddit frontpage` | `--limit N` (default 15) | r/all |
 | `reddit popular` | `--limit N` | Popular posts |
-| `reddit search` | `--query <str>`, `--limit N` | Search posts |
+| `reddit search` | `<query>`, `--limit N` | Search posts |
 | `reddit subreddit` | `--name <sub>`, `--sort hot\|new\|top\|rising`, `--limit N` | Subreddit posts |
 | `reddit read` | `--url <post_url>` | Read post + comments |
 | `reddit user` | `--username <str>` | User profile |
@@ -368,7 +386,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `zhihu hot` | `--limit N` (default 20) | 知乎热榜 |
-| `zhihu search` | `--keyword <str>`, `--limit N` (default 10) | 搜索内容 |
+| `zhihu search` | `<query>`, `--limit N` (default 10) | 搜索内容 |
 | `zhihu question` | `--id <question_id>`, `--limit N` | 问题详情和回答 |
 | `zhihu download` | `--url <zhihu_url>` | 下载内容 |
 
@@ -376,7 +394,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `xiaohongshu search` | `--keyword <str>`, `--limit N` (default 20) | 搜索笔记 |
+| `xiaohongshu search` | `<query>`, `--limit N` (default 20) | 搜索笔记 |
 | `xiaohongshu notifications` | `--type mentions\|likes\|connections`, `--limit N` | 通知 |
 | `xiaohongshu feed` | `--limit N` (default 20) | 首页推荐 |
 | `xiaohongshu user` | `--id <user_id>`, `--limit N` | 用户笔记 |
@@ -395,7 +413,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | `xueqiu feed` | `--page N`, `--limit N` (default 20) | 关注动态 |
 | `xueqiu hot-stock` | `--limit N` (default 20, max 50), `--type 10\|12` | 热门股票榜 |
 | `xueqiu hot` | `--limit N` (default 20) | 热门动态 |
-| `xueqiu search` | `--query <str>`, `--limit N` (default 10) | 搜索股票 |
+| `xueqiu search` | `<query>`, `--limit N` (default 10) | 搜索股票 |
 | `xueqiu stock` | `--symbol <code>` (如 SH600519, AAPL) | 实时行情 |
 | `xueqiu watchlist` | `--category 1\|2\|3`, `--limit N` | 自选股 |
 | `xueqiu earnings-date` | `--symbol <code>` | 财报日期 |
@@ -405,13 +423,13 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `weibo hot` | `--limit N` (default 30, max 50) | 微博热搜 |
-| `weibo search` | `--keyword <str>`, `--limit N` | 搜索微博 |
+| `weibo search` | `<keyword>`, `--limit N` | 搜索微博 |
 
 ### 豆瓣 (Douban)
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `douban search` | `--keyword <str>`, `--limit N` | 搜索 |
+| `douban search` | `<keyword>`, `--limit N` | 搜索 |
 | `douban top250` | `--limit N` | 电影 Top 250 |
 | `douban subject` | `--id <subject_id>` | 条目详情 |
 | `douban marks` | `--type movie\|book`, `--limit N` | 我的标记 |
@@ -424,7 +442,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `weread shelf` | — | 书架 |
-| `weread search` | `--keyword <str>`, `--limit N` | 搜索图书 |
+| `weread search` | `<query>`, `--limit N` | 搜索图书 |
 | `weread book` | `--id <book_id>` | 图书详情 |
 | `weread highlights` | `--id <book_id>` | 划线笔记 |
 | `weread notes` | `--id <book_id>` | 想法笔记 |
@@ -435,7 +453,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `youtube search` | `--query <str>`, `--limit N` (default 20, max 50) | 搜索视频 |
+| `youtube search` | `<query>`, `--limit N` (default 20, max 50) | 搜索视频 |
 | `youtube video` | `--id <video_id>` | 视频详情 |
 | `youtube transcript` | `--id <video_id>`, `--lang <code>` | 视频字幕 |
 
@@ -443,7 +461,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `boss search` | `--query <str>`, `--city <城市>`, `--experience <经验>`, `--degree <学历>`, `--salary <薪资>`, `--limit N` | 搜索职位 |
+| `boss search` | `<query>`, `--city <城市>`, `--experience <经验>`, `--degree <学历>`, `--salary <薪资>`, `--limit N` | 搜索职位 |
 | `boss detail` | `--id <job_id>` | 职位详情 |
 | `boss recommend` | `--limit N` | 推荐职位 |
 | `boss joblist` | `--limit N` | 职位列表 |
@@ -464,7 +482,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 |---------|------|-------------|
 | `facebook feed` | `--limit N` | News feed |
 | `facebook profile` | `--username <str>` | User profile |
-| `facebook search` | `--query <str>`, `--limit N` | Search |
+| `facebook search` | `<query>`, `--limit N` | Search |
 | `facebook friends` | `--limit N` | Friends list |
 | `facebook groups` | `--limit N` | Groups |
 | `facebook events` | `--limit N` | Events |
@@ -479,7 +497,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 |---------|------|-------------|
 | `instagram explore` | `--limit N` | Explore page |
 | `instagram profile` | `--username <str>` | User profile |
-| `instagram search` | `--query <str>`, `--limit N` | Search |
+| `instagram search` | `<query>`, `--limit N` | Search |
 | `instagram user` | `--username <str>`, `--limit N` | User posts |
 | `instagram followers` | `--username <str>`, `--limit N` | Followers |
 | `instagram following` | `--username <str>`, `--limit N` | Following |
@@ -497,7 +515,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `tiktok explore` | `--limit N` | Explore page |
-| `tiktok search` | `--query <str>`, `--limit N` | Search |
+| `tiktok search` | `<query>`, `--limit N` | Search |
 | `tiktok profile` | `--username <str>` | User profile |
 | `tiktok user` | `--username <str>`, `--limit N` | User videos |
 | `tiktok following` | `--limit N` | Following list |
@@ -517,7 +535,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `jike feed` | `--limit N` | 动态 Feed |
-| `jike search` | `--query <str>`, `--limit N` | 搜索 |
+| `jike search` | `<query>`, `--limit N` | 搜索 |
 | `jike create` | `--text <str>` | 发动态 |
 | `jike like` | `--id <post_id>` | 点赞 |
 | `jike comment` | `--id <post_id>`, `--text <str>` | 评论 |
@@ -532,7 +550,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `medium feed` | `--limit N` | Feed |
-| `medium search` | `--query <str>`, `--limit N` | Search articles |
+| `medium search` | `<keyword>`, `--limit N` | Search articles |
 | `medium user` | `--username <str>` | User articles |
 
 ### Substack
@@ -540,7 +558,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `substack feed` | `--limit N` | Feed |
-| `substack search` | `--query <str>`, `--limit N` | Search |
+| `substack search` | `<keyword>`, `--limit N` | Search |
 | `substack publication` | `--name <str>`, `--limit N` | Publication posts |
 
 ### 新浪博客 (Sina Blog)
@@ -548,7 +566,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `sinablog hot` | `--limit N` | 热门文章 |
-| `sinablog search` | `--query <str>`, `--limit N` | 搜索 |
+| `sinablog search` | `<keyword>`, `--limit N` | 搜索 |
 | `sinablog article` | `--url <article_url>` | 文章详情 |
 | `sinablog user` | `--id <user_id>` | 用户文章 |
 
@@ -556,25 +574,25 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `ctrip search` | `--query <str>`, `--limit N` (default 15) | 搜索城市或景点 |
+| `ctrip search` | `<query>`, `--limit N` (default 15) | 搜索城市或景点 |
 
 ### 路透社 (Reuters)
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `reuters search` | `--query <str>`, `--limit N` (default 10, max 40) | 搜索新闻 |
+| `reuters search` | `<query>`, `--limit N` (default 10, max 40) | 搜索新闻 |
 
 ### 什么值得买 (smzdm)
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `smzdm search` | `--keyword <str>`, `--limit N` (default 20) | 搜索好价商品 |
+| `smzdm search` | `<query>`, `--limit N` (default 20) | 搜索好价商品 |
 
 ### LinkedIn
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `linkedin search` | `--query <str>`, `--limit N` | Search |
+| `linkedin search` | `<query>`, `--limit N` | Search |
 
 ### Yahoo Finance
 
@@ -631,7 +649,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 | Command | Args | Description |
 |---------|------|-------------|
-| `coupang search` | `--query <str>`, `--limit N` | Search products |
+| `coupang search` | `<query>`, `--limit N` | Search products |
 | `coupang add-to-cart` | `--id <product_id>` | Add to cart |
 
 ### Yollomi
@@ -693,7 +711,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | Command | Args | Description |
 |---------|------|-------------|
 | `notion status` | — | App status |
-| `notion search` | `--query <str>` | Search pages |
+| `notion search` | `<query>` | Search pages |
 | `notion read` | `--id <page_id>` | Read page |
 | `notion new` | `--title <str>` | New page |
 | `notion write` | `--id <page_id>`, `--content <str>` | Write to page |
@@ -720,7 +738,7 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 | `discord-app read` | `--channel <id>`, `--limit N` | Read messages |
 | `discord-app channels` | `--server <id>` | List channels |
 | `discord-app servers` | — | List servers |
-| `discord-app search` | `--query <str>` | Search |
+| `discord-app search` | `<query>` | Search |
 | `discord-app members` | `--server <id>` | List members |
 
 ### ChatWise
