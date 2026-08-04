@@ -299,6 +299,23 @@ Run `autocli --help` for the full list of all 333 commands across 55+ sites.
 
 ### Twitter / X
 
+**Search precision:** `twitter search` reads X's **Top** tab only (there is no Latest/live
+option). The Top tab does fuzzy expansion, so a bare multi-keyword string silently drops
+terms and returns posts from years ago. Example: `"microsoft teams markdown"` matches only
+`microsoft` and returns 2020-era posts.
+
+Use quoted phrases plus X's native operators instead - `from:`, `since:`, `until:`, `OR`
+and `-filter:replies` are all passed through unchanged:
+
+```bash
+# Bad - terms get dropped
+autocli twitter search "microsoft teams markdown" --limit 20
+
+# Good - precise hits
+autocli twitter search '"teams markdown" OR "markdown in teams" since:2026-07-01' --limit 10
+autocli twitter search 'from:satyanadella markdown' --limit 10
+```
+
 
 | Command | Args | Description |
 |---------|------|-------------|
